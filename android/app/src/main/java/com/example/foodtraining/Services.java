@@ -20,7 +20,12 @@ public abstract class Services extends androidx.activity.ComponentActivity {
   KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);
   if(!ks.containsAlias("food")){
    KeyGenerator kg=KeyGenerator.getInstance("AES","AndroidKeyStore");
-   kg.init(new KeyGenParameterSpec.Builder("food",3).setBlockModes("GCM").setEncryptionPaddings("NoPadding").build());kg.generateKey();
+   kg.init(new KeyGenParameterSpec.Builder(
+       "food", KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+       .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+       .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+       .build());
+   kg.generateKey();
   }
   return ks.getKey("food",null);
  }

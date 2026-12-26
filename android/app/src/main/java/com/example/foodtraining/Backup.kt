@@ -94,7 +94,7 @@ fun MainActivity.dump(csv:Boolean,pics:Boolean=false){
  output=if(csv)buildString{
   append("\uFEFF日期,时间,餐别,食物,数量,单位,千卡,蛋白质,碳水,脂肪,来源,完整日\r\n")
   db.a("meals").all().filterNot{it.optBoolean("draft")}.forEach{m->m.a("food").foods().forEach{f->
-   val cells=listOf(m.s("d"),m.s("time"),names[m.getInt("type")],f[0],f[8],f[1])+(2..5).map{(f.num(it)*f.qty()/f.base()).f()}+listOf(f[6],db.o("days").optBoolean(m.s("d")))
+   val cells=listOf(m.s("d"),m.s("time"),names[m.getInt("type")],f[0],f[8],f[1])+(2..5).map{f.nutrient(it).f()}+listOf(f[6],db.o("days").optBoolean(m.s("d")))
    append(cells.joinToString(","){val s=it.toString().trim().replace("\"","\"\"");"\""+(if(s.firstOrNull() in listOf('=','+','-','@'))"'" else "")+s+"\""}+"\r\n")
   }}
  }else db.copy().apply{remove("memory");remove("share");if(!pics)a("meals").all().forEach{it.remove("photo")}}.toString()

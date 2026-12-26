@@ -1,4 +1,5 @@
 package com.example.foodtraining
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.graphics.BitmapFactory
 import android.util.Base64
@@ -81,7 +82,7 @@ import java.util.Locale
       !modal&&tab==0->bubble(ic="gear",label="设置"){show("设置")}
       !modal&&tab==1&&!active->bubble("动作库"){replacement=-2;form=J();show("动作库")}
       !modal&&tab==2->bubble(ic="refresh",label="刷新健康数据"){
-       if(android.os.Build.VERSION.SDK_INT>=34)permissions.forEach{(i,k)->if(checkSelfPermission("android.permission.health.READ_$k")==0)safe{SystemHealth.read(this@JournalShell,i)}}
+       if(android.os.Build.VERSION.SDK_INT>=34)permissions.forEach{(i,k)->if(checkSelfPermission("android.permission.health.READ_$k") == PackageManager.PERMISSION_GRANTED)safe{SystemHealth.read(this@JournalShell,i)}}
        day=LocalDate.now();stamp++
       }
      }
