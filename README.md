@@ -24,6 +24,8 @@ uv run --locked foodtraining export examples/demo-backup.json --format csv -o de
 
 可用 `--end YYYY-MM-DD` 指定窗口最后一天，默认取备份中最新的一条有效记录。若指定 `--days`，窗口包含最后一天在内的指定天数。`report` 默认 30 天，`analyze` 和 `export` 默认使用全部数据。
 
+Windows 如果使用 Python 3.11 且项目路径包含中文，可执行 `uv sync --locked --no-editable --python 3.11`，后续命令保持同样的 `--no-editable` 参数。
+
 安装已构建的 Wheel 时，可用 `uv tool install ./foodtraining-1.0.0-py3-none-any.whl`。在隔离环境中试用可执行 `uv tool run --isolated --from ./foodtraining-1.0.0-py3-none-any.whl foodtraining --help`。构建命令为 `uv build --no-sources`。
 
 ## Android 使用与构建
@@ -39,7 +41,7 @@ cd android
 
 Windows 用 `gradlew.bat`。APK 位于 `android/app/build/outputs/apk/debug/app-debug.apk`，通过 [Releases](https://github.com/yingx1angfeng/foodtraining/releases) 提供课程演示包。
 
-在 App 中进入「设置 → 数据管理」，选择不含照片的 JSON 备份，再把文件交给 Python 工具。若备份来自 iOS，先通过 Android 的兼容导入合并，然后导出 Android JSON。
+在 App 中进入「设置 → 备份、恢复与导出」，选择「导出 JSON 备份」，再把文件交给 Python 工具。若备份来自 iOS，先通过 Android 的兼容导入合并，然后导出 Android JSON。
 
 ## 开发与测试
 
