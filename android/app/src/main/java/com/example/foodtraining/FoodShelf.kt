@@ -47,7 +47,7 @@ fun MainActivity.selectedFoods():List<A> = basket.map{(key,count)->
  val reviewing=page=="已选食物"
  if(!reviewing){
   input("搜索名称或简称",search){search=it}
-  strip{listOf("全部","最近","收藏","我的","日常","麦当劳","肯德基").forEach{btn(it,group==it){group=it}}}
+  strip{listOf("全部","最近","收藏","我的","模拟数据").forEach{btn(it,group==it){group=it}}}
  }
  val fav=db.a("fav")
  val recent=db.a("meals").all().filterNot{it.optBoolean("draft")}.sortedByDescending{it.s("d")+it.s("time")}.flatMap{it.a("food").foods()}.map{it.getString(0)}.distinct().take(12)
