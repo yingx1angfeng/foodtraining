@@ -1,0 +1,87 @@
+name: Verify and package
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.12.4'
+          python-version: '3.13'
+      - name: Install locked development dependencies
+        run: uv sync --locked
+      - name: Check formatting and lint
+        run: |
+          uv run --locked ruff format --check .
+          uv run --locked ruff check .
+      - name: Run offline tests
+        run: uv run --locked pytest --cov=foodtraining --cov-report=term-missing
+      - name: Build and smoke-test wheel
+        run: |
+          uv build --no-sources
+          uv tool run --isolated --from "dist/foodtraining-1.0.0-py3-none-any.whl" foodtraining analyze examples/demo-backup.json
+          uv run --locked foodtraining report examples/demo-backup.json --days 7 -o dist/demo-report.html
+          uv run --locked foodtraining export examples/demo-backup.json -o dist/demo-daily.csv
+      - uses: actions/upload-artifact@v6
+        with:
+          name: foodtraining-python
+          path: dist/
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
+      - name: Unit tests, lint and debug APK
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Upload Android verification reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: foodtraining-android-reports
+          path: android/app/build/reports/
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: foodtraining-android
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [python, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: release/
+      - name: Publish verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv release/foodtraining-android/app-debug.apk release/FoodTraining-course-debug.apk
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            release/FoodTraining-course-debug.apk release/foodtraining-python/*
