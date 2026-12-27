@@ -20,6 +20,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".course"
+        }
         release {
             optimization {
                 enable = true

@@ -38,8 +38,9 @@ fun uid()=UUID.randomUUID().toString()
 fun Double.f()=if(this%1.0==0.0)toLong().toString() else (round(this*10)/10).toString()
 fun A.num(i:Int)=optDouble(i,0.0)
 fun A.qty()=num(8)
-fun A.base()=if(getString(1)=="份")1.0 else 100.0
-fun A.total(i:Int=0)=foods().sumOf{it.num(i+2)*it.qty()/it.base()}
+fun A.base() = portionBase(getString(1))
+internal fun A.nutrient(index: Int) = portionNutrient(num(index), qty(), getString(1))
+fun A.total(i: Int = 0) = foods().sumOf { it.nutrient(i + 2) }
 val names=listOf("早餐","午餐","晚餐","加餐")
 val metrics=listOf("热量","蛋白质","碳水","脂肪","体重","BMI","体脂率","腰围","身高","去脂体重","活动能量","步数")
 val units=listOf("千卡","g","g","g","kg","","%","cm","cm","kg","千卡","步")
