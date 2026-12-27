@@ -194,7 +194,7 @@ fun MainActivity.openFood(){basket.clear();group="全部";search="";show("食物
   food.foods().forEachIndexed{i,f->
    var dx by remember{mutableFloatStateOf(0f)}
    Row(Modifier.fillMaxWidth().offset{xOffset(dx)}.pointerInput(i){detectHorizontalDragGestures(onDragEnd={if(dx< -70.dp.toPx()){food.remove(i);stamp++};dx=0f},onDragCancel={dx=0f}){_,x->dx=(dx+x).coerceAtMost(0f)}}.clickable{portion(f,i)}.padding(19.dp,13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-    Column(Modifier.weight(1f)){Text(f.getString(0),fontSize=17.sp);hint("${f.qty().f()} ${f[1]} · "+if(f[6]=="日常"&&menu.foods().take(10).any{it[0]==f[0]})"USDA 食材库" else f[6].toString())}
+    Column(Modifier.weight(1f)){Text(f.getString(0),fontSize=17.sp);hint("${f.qty().f()} ${f[1]} · "+f[6].toString())}
     Text((f.num(2)*f.qty()/f.base()).pretty()+" 千卡",fontSize=14.sp,color=accent)
     symbol("next",muted.copy(.45f),13)
    }

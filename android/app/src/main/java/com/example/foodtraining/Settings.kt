@@ -172,7 +172,7 @@ fun MainActivity.openForm(name:String,from:String="设置"){
    item("导入安卓或 iOS v1 备份","refresh"){safe{restore.launch(arrayOf("*/*"))}}
   }
   hint("备份未加密，密钥、系统健康数据和纠错记忆不导出。")
-  hint("食练手记 · 1.5.16.1 个人版\n营养数据来自 USDA、中国食物成分表、麦当劳中国及 FatSecret 中国。动作参考 Free Exercise DB。")
+  hint("食练手记 · 课程演示版\n内置食物为模拟示例，实际记录请使用自定义食物。")
  }
  }
 }
